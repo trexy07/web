@@ -39,17 +39,21 @@
             background-color: #303030;
             
             text-wrap: pretty;
-            display: none;
+            /* display: none; */
             border: .2em solid #c51a4a;
             
-            
-            
+            margin-left: 2em;
+            margin-right: 2em;
+            margin-top: 1em;
+
+            border-radius: .7em;
             
 
             &[open] {
                 display:revert;
                 & summary {
                     border: .2em solid #6cc04a;
+                    border-radius: .5em .5em 0em 0em;
                 }
                 & div {
                     display:flex;
@@ -61,9 +65,13 @@
                 cursor: pointer;
                 padding: .5em .5em;
                 text-align: center;
+                border: .2em solid #6cc04a;
+                border-radius: .5em .5em 0.5em 0.5em;
                 &:hover {
                     background-color: #484848;
                 }
+
+                
             }
         
             & div {
@@ -84,28 +92,7 @@
                 /* white-space:nowrap; */
             }
         }
-        #myProgress {
-          width: 100%;
-          background-color: #303030;
-          
-          height: 2vmax;
-          margin-top: auto;
-          border: .2em solid #c51a4a;
-
-            font-family: Ubuntu Mono;
-        }
         
-        .myBar {
-          width: 1%;
-          height: 2vmax;
-          /* background-color: green; */
-            position: absolute;
-          font-size:1.4vmax;
-            text-align: right;
-        }
-        .barMarker{
-            vertical-align: sub;
-        }
 
         .context-menu {
             display: none;
@@ -147,16 +134,16 @@
             letter-spacing: 0.1em;
         }
         .centered-grey-box {
-            border-radius: 40px;
-            border: 3px solid #888;
+            border-radius: .5em;
+            border: .05em solid #888;
             background: linear-gradient(180deg, #333 0%, #111 100%);
             color: #f00;
             text-align: center;
-            font: 5em 'segment', monospace;
+            font: 10vmax 'segment', monospace;
             padding: 0.7em 0.3em;
             margin: .2em auto;
             width: auto;
-            box-shadow: 0 4px 24px rgba(0,0,0,0.25), 0 0 0 8px #222 inset;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.25), 0 0 0 .05em #222 inset;
             letter-spacing: 0.15em;
             /* text-shadow: 0 0 12px #f00, 0 0 2px #fff; */
             /* mimic digital clock glass reflection */
@@ -193,7 +180,54 @@
             /* use the variable so you can easily slow/peed up the flash */
             animation: flash var(--flash-duration) steps(1, end) infinite;
         }
-        
+
+        /* Progress bar styling */
+        .progress-frame {
+            position: relative;           /* establish positioning context */
+            width: 90%;
+            height: 2vmax;
+
+            border: 0em solid #c51a4a;
+            border-radius: 0.5em;
+
+            background: #303030;
+            overflow: hidden;
+
+            box-shadow:
+                0 4px 24px rgba(0,0,0,0.25),
+                0 0 0 .2em #c51a4a inset;
+        }
+
+        /* Inner bar */
+        .progress-fill {
+            height: 2vmax;
+            width: 0%;
+            position: absolute;
+            left: 0;                      /* ⬅ force flush left */
+            top: 0;
+            
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-end; 
+            padding-right: .2em; 
+            font-size:2vmax;
+
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(255,255,255,0.10) 0em,
+                    rgba(255,255,255,0.10) 1em,
+                    transparent 1em,
+                    transparent 2em
+                ),
+                linear-gradient(90deg, #6cc04a 0%, #c51a4a 100%);
+
+            /* IMPORTANT */
+            border-radius: 0em; /* let the frame clip it */
+            /* border-radius:  */
+            /* transition: width 0.4s ease; */
+        }
+
     </style>
 
       
@@ -215,78 +249,63 @@
 
 
         <div align='middle'> <!-- style="height: 90vh;" -->
-            <h id="header">Timer!</h1>
+            <h2 id="header">Count Down!</h1>
+            <div class="centered-grey-box">
+                <span style="position: relative; display: inline-block;">
+                    <span id="ghost-eights" aria-hidden="true"
+                        style="
+                            position: absolute;
+                            left: 0; top: 0; width: 100%; height: 100%;
+                            color: #600;
+                            opacity: .5;
+                            z-index: 1;
+                            font: inherit;
+                            pointer-events: none;
+                            user-select: none;
+                            text-align: center;
+                            letter-spacing: inherit;
+                            text-shadow:
+                                -0.01em -0.01em 0 #000,
+                                 0.01em -0.01em 0 #000,
+                                -0.01em  0.01em 0 #000,
+                                 0.01em  0.01em 0 #000;
+                        ">
+                        8888:88:88.888
+                    </span>
+                    <span id="mixed" style="position: relative; z-index: 2; text-shadow: 0 0 .12em #f00, 0 0 0.02em #fff;">
+                        123:45:67.890
+                    </span>
+                    <span id="mixed2" aria-hidden="true"
+                        style="
+                            position: absolute;
+                            left: 0; top: 45%; width: 100%;
+                            color: #f00;
+                            opacity: 1;
+                            z-index: 2;
+                            font: inherit;
+                            pointer-events: none;
+                            user-select: none;
+                            text-align: center;
+                            letter-spacing: inherit;
+                            text-shadow: 0 0 12px #f00, 0 0 2px #fff;
+                            transform: scaleY(-0.35);
+                            filter: blur(1px);
+                            height: 1.2em;
+                            overflow: hidden;
+                            /* gradient fade out */
+                            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25) 60%, transparent 100%);
+                            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25) 60%, transparent 100%);
+                        ">
+                        0123:45:67.890
+                    </span>
+                </span>
+            </div>
             <!-- <section id="timer" class="docio_container"></section> -->
             <section id="timer" class="docio_container">
             </section>
-            <!-- <div id="timer">
-            </div> -->
-
-            <!-- <div id="myProgress">
-              <div id="myBar" class="myBar" style="background-color: green;text-align: left;"> 
-                  <b id="percent" style="text-align: left; vertical-align: sub;">idk%</b>
-              </div>
-              <div id="1" class="myBar" > 
-                  <b class="barMarker">autumn|</b>
-              </div>
-              <div id="2" class="myBar"> 
-                  <b class="barMarker">winter|</b>
-              </div>
-              <div id="3" class="myBar"> 
-                  <b class="barMarker">spring|</b>
-              </div>
-              <div id="4" class="myBar" > 
-                  <b class="barMarker">summer|</b>
-              </div>
-            </div> -->
         </div>
 
-        <div class="centered-grey-box">
-            <span style="position: relative; display: inline-block;">
-                <span id="ghost-eights" aria-hidden="true"
-                    style="
-                        position: absolute;
-                        left: 0; top: 0; width: 100%; height: 100%;
-                        color: #600;
-                        opacity: .5;
-                        z-index: 1;
-                        font: inherit;
-                        pointer-events: none;
-                        user-select: none;
-                        text-align: center;
-                        letter-spacing: inherit;
-                        text-shadow: 0 0 12px #f00, 0 0 2px #fff;
-                    ">
-                    8888:88:88.888
-                </span>
-                <span id="mixed" style="position: relative; z-index: 2; text-shadow: 0 0 12px #f00, 0 0 2px #fff;">
-                    123:45:67.890
-                </span>
-                <span id="mixed2" aria-hidden="true"
-                    style="
-                        position: absolute;
-                        left: 0; top: 45%; width: 100%;
-                        color: #f00;
-                        opacity: 1;
-                        z-index: 2;
-                        font: inherit;
-                        pointer-events: none;
-                        user-select: none;
-                        text-align: center;
-                        letter-spacing: inherit;
-                        text-shadow: 0 0 12px #f00, 0 0 2px #fff;
-                        transform: scaleY(-0.35);
-                        filter: blur(1px);
-                        height: 1.2em;
-                        overflow: hidden;
-                        /* gradient fade out */
-                        -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25) 60%, transparent 100%);
-                        mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25) 60%, transparent 100%);
-                    ">
-                    123:45:67.890
-                </span>
-            </span>
-        </div>
+        
       
         
         
