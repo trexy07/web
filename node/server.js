@@ -150,9 +150,8 @@ app.get('/iplog', (req, res) => {
             
             // add row to the db
             const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' '); // get the date to put it
-            // console.log(ipAddress.replaceAll(".", "")); // test the ip to unsigned int
 
-            const sql = `INSERT INTO ip_logs (ip_address, note, timestamp) VALUES ('${ipAddress.replaceAll(".", "")}', '${location + additive.slice(-5)}', '${timestamp}')`;
+            const sql = `INSERT INTO ip_logs (ip_address, note, timestamp) VALUES ('${ipAddress}', '${location + additive.slice(-5)}', '${timestamp}')`;
             
             con.query(sql, function (err, result) {
                 if (err) throw err;
@@ -193,10 +192,26 @@ app.get('/activate', (req, res) => { // change the settings that the client will
 // end prank
 
 // mailbox
-app.get('/mailbox/:subdir?', (req, res) => {
-    const subdir = req.params.subdir || '';
+const crypto = require('crypto');
+function passwordCheck(hash, req) {
+
+    const password = req.query.password || req.headers['x-folder-pass'];
+    if (typeof hash === 'string' && hash.length > 0) {
+        hash = hash.slice(0, -1);
+    }
+    console.log(hash);
+    console.log(crypto.createHash('sha512').update(password || '').digest('hex'));
+    console.log(hash == crypto.createHash('sha512').update(password || '').digest('hex'));
+    return hash === crypto.createHash('sha512').update(password || '').digest('hex');
+}
+
+app.get('/mailbox/:subdir(*)?', (req, res) => {
+    // Decode subdir to handle %2F as /
+    const subdir = req.params.subdir ? decodeURIComponent(req.params.subdir) : '';
     const safeSubdir = path.normalize(subdir).replace(/^(\.\.(\/|\\|$))+/, '');
     const dataDir = path.join(__dirname, 'mailbox', safeSubdir);
+    console.log(req.params.subdir);
+
 
     fs.readdir(dataDir, (err, files) => {
         if (err) {
@@ -204,8 +219,22 @@ app.get('/mailbox/:subdir?', (req, res) => {
             res.status(500).json({ error: 'Unable to read directory' });
             return;
         }
-        // Add isFolder property for each item
-        const result = files.map(filename => {
+        if (files.includes('.lock')) {
+            try {
+                const lockPath = path.join(dataDir, '.lock');
+                const contents = fs.readFileSync(lockPath, 'utf8');
+                if (!passwordCheck(contents, req)) {
+                    res.status(403).json({ error: 'Access denied' });
+                    return;
+                }
+            } catch (err) {
+                console.error('Error reading .lock file:', err);
+            }
+        }
+        // Add isFolder property for each item, but exclude files named ".lock"
+        const result = files
+            .filter(filename => filename !== '.lock')
+            .map(filename => {
             const fullPath = path.join(dataDir, filename);
             let isFolder = false;
             try {
@@ -213,14 +242,34 @@ app.get('/mailbox/:subdir?', (req, res) => {
             } catch {}
             return {
                 filename,
-                path: path.join('mailbox', safeSubdir, filename),
+                // path: path.join('mailbox', safeSubdir, filename),
+                path: path.join('api/file', safeSubdir, filename),
                 isFolder
             };
-        });
+            });
         res.json(result);
     });
-
 });
+
+app.get('/file/*', (req, res) => {
+    // const filePath = path.join(__dirname, req.params[0]);
+    const filePath = path.join('mailbox', req.params[0]);
+
+    // Optional: security check, .lock password check, etc.
+    console.log('Serving file:', filePath);
+    const stream = fs.createReadStream(filePath);
+
+    stream.on('open', () => {
+        res.setHeader('Content-Disposition', 'inline');
+        stream.pipe(res);
+    });
+
+    stream.on('error', (err) => {
+        console.error('Stream error:', err);
+        res.status(404).send('File not found');
+    });
+});
+
 
 const multer = require('multer');
 const storage = multer.diskStorage({
@@ -237,15 +286,44 @@ const upload = multer({ storage });
 
 app.post('/upload', upload.single('file'), (req, res) => {
     console.log('upload');
+    // Password check if .lock exists in upload folder
+    const folder = req.query.folder ? path.normalize(req.query.folder).replace(/^(\.\.(\/|\\|$))+/, '') : '';
+    const lockPath = path.join(__dirname, 'mailbox', folder, '.lock');
+    if (fs.existsSync(lockPath)) {
+        try {
+            const contents = fs.readFileSync(lockPath, 'utf8');
+            if (!passwordCheck(contents, req)) {
+                res.status(403).json({ error: 'Access denied' });
+                return;
+            }
+        } catch (err) {
+            console.error('Error reading .lock file:', err);
+        }
+    }
     res.send('ok');
     
 });
+
+
 app.get('/delete/:filename', (req, res) => {
     console.log('delete');
     const filename = req.params.filename;
-    // Support folder query param for delete
     const folder = req.query.folder ? path.normalize(req.query.folder).replace(/^(\.\.(\/|\\|$))+/, '') : '';
     const filePath = path.join(__dirname, 'mailbox', folder, filename);
+
+    // Password check if .lock exists in folder
+    const lockPath = path.join(__dirname, 'mailbox', folder, '.lock');
+    if (fs.existsSync(lockPath)) {
+        try {
+            const contents = fs.readFileSync(lockPath, 'utf8');
+            if (!passwordCheck(contents, req)) {
+                res.status(403).json({ error: 'Access denied' });
+                return;
+            }
+        } catch (err) {
+            console.error('Error reading .lock file:', err);
+        }
+    }
 
     fs.unlink(filePath, (err) => {
         if (err) {
@@ -257,6 +335,59 @@ app.get('/delete/:filename', (req, res) => {
     });
 });
 
+
+app.post('/mkdir', (req, res) => {
+    const name = req.query.name;
+    const parent = req.query.parent ? path.normalize(req.query.parent).replace(/^(\.\.(\/|\\|$))+/, '') : '';
+    if (!name || /[\\/:*?"<>|]/.test(name)) {
+        return res.status(400).json({ error: 'Invalid folder name' });
+    }
+    const dirPath = path.join(__dirname, 'mailbox', parent, name);
+
+    // Password check if .lock exists in parent folder
+    const lockPath = path.join(__dirname, 'mailbox', parent, '.lock');
+    if (fs.existsSync(lockPath)) {
+        try {
+            const contents = fs.readFileSync(lockPath, 'utf8');
+            if (!passwordCheck(contents, req)) {
+                res.status(403).json({ error: 'Access denied' });
+                return;
+            }
+        } catch (err) {
+            console.error('Error reading .lock file:', err);
+        }
+    }
+
+    fs.mkdir(dirPath, { recursive: false }, (err) => {
+        if (err) {
+            console.error('Error creating folder:', err);
+            res.status(500).json({ error: 'Unable to create folder' });
+            return;
+        }
+        res.json({ success: true, message: 'Folder created' });
+    });
+});
+
+
+// cmu trick
+app.get('/base64', (req, res) => {
+    let base64 = req.query.img;
+
+    if (!base64) {
+        return res.status(400).send("Missing image data");
+    }
+
+    // Strip data URL prefix if present
+    base64 = base64.replace(/^data:image\/\w+;base64,/, "");
+
+    const img = Buffer.from(base64, 'base64');
+
+    res.setHeader('Content-Type', 'image/png');
+    res.send(img);
+});
+
+
+// catch-all
 app.get('*', function (req, res) {
     res.status(404).send('node dont know this path :(' + req.url);
 

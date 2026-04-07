@@ -113,7 +113,7 @@ const units=[
 ];
 
 /// setup
-function unitP(abs, step){
+function unitP(abs, checkpoint){
     var output = "";
     i=0;
     for (let unit of units) { 
@@ -135,27 +135,33 @@ function unitP(abs, step){
         const bgStyle = (i % 2 === 0) ? 'background-color: #585858;' : '';
 
         if (unit.includes("-b")){
+            console.log(abs + unit.slice(0, -3))
+            if ([ "absDays", "inHours", "finHours" ].includes(abs + unit.slice(0, -3))) {
+                style = " text-shadow: .5px .5px 0px white, -1px 1px 1px #C51A4A;";
+            } else {
+                style = "";
+            }
             output+= ` <p style="display: flex; justify-content: space-between;padding-left: 10vmax;padding-right: 10vmax; ${bgStyle}">
                     <span style="white-space:pre;">${unit.slice(0,-3)}: </span>
-                    <span id="${abs}${step}${unit.slice(0,-3)}" style="text-align:right;"> </span> 
+                    <span id="${abs}${checkpoint}${unit.slice(0,-3)}" style="text-align:right; ${style}"> </span> 
                 </p>`;
         } else if(unit.includes("-a")){
             output+= `<p style="width:100%; ${bgStyle}">
                 <span style="display: inline-block;white-space: nowrap;">${unit.slice(0,-3)}: </span>
                   </p>
-                  <span id="${abs}${step}${unit.slice(0,-3)}" style="display: inline-block; white-space: nowrap; text-align:right; float:right;"> </span>`;
+                  <span id="${abs}${checkpoint}${unit.slice(0,-3)}" style="display: inline-block; white-space: nowrap; text-align:right; float:right;"> </span>`;
         } else if (unit.includes("-h")){
             output+= ` <p style="display: flex; justify-content: space-between; padding-left: 10vmax;padding-right: 10vmax; ${bgStyle}">
                     <span style="white-space:pre;">${unit.slice(0,-3)}<sup><a href="#5">5</a></sup>: </span>
-                    <span id="${abs}${step}${unit.slice(0,-3)}" style="text-align:right;"> </span> 
+                    <span id="${abs}${checkpoint}${unit.slice(0,-3)}" style="text-align:right;"> </span> 
                 </p>`;
         } else if (unit.includes("-s")){
             output+= ` <p style="display: flex; justify-content: space-between;  padding-left: 10vmax;padding-right: 10vmax; ${bgStyle}">
                     <span style="white-space:pre;">${unit.slice(0,-3)}<sup><a href="https://www.youtube.com/watch?v=m7D8ilwnUzk">4</a></sup>: </span>
-                    <span id="${abs}${step}${unit.slice(0,-3)}" style="text-align:right;"> </span> 
+                    <span id="${abs}${checkpoint}${unit.slice(0,-3)}" style="text-align:right;"> </span> 
                 </p>`;
         } else {
-           output+= `<p id="${abs}${step}${unit}" style="${bgStyle}">it's bwokin ;(</p>`;
+           output+= `<p id="${abs}${checkpoint}${unit}" style="${bgStyle}">it's bwokin ;(</p>`;
         }
 
         i++;
@@ -304,7 +310,7 @@ function update() {
     document.getElementById("abs" + 1 + 'light-inches'  ).innerHTML = (diff*299_792_458*39.370_078_740_2)   .toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
     document.getElementById("abs" + 1 + 'Hotdogs'       ).innerHTML = (diff/60/10*76)           .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
     document.getElementById("abs" + 1 + 'Bluey episodes').innerHTML = (diff/60/7)               .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("abs" + 1 + 'heart beats'   ).innerHTML =  (diff/60*60).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2)+" - "+ (diff/60*100).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
+    document.getElementById("abs" + 1 + 'heart beats'   ).innerHTML = (diff/60*60).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2)+" - "+ (diff/60*100).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
 
 
     // In School Time
@@ -327,54 +333,43 @@ function update() {
     document.getElementById("in" + 1 + 'light-inches'   ).innerHTML = (inDiff*299_792_458*39.370_078_740_2) .toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
     document.getElementById("in" + 1 + 'Hotdogs'        ).innerHTML = (inDiff/60/10*76)         .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
     document.getElementById("in" + 1 + 'Bluey episodes' ).innerHTML = (inDiff/60/7)             .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("in" + 1 + 'heart beats'   ).innerHTML =  (inDiff/60*60).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2)+" - "+ (inDiff/60*100).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
+    document.getElementById("in" + 1 + 'heart beats'    ).innerHTML = (inDiff/60*60).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2)+" - "+ (inDiff/60*100).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
 
     // total time in school over 13 years
     total=  final - inDiff
 
-    document.getElementById("fin" + 1 + 'Seconds'        ).innerHTML =  total                   .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'Minutes'        ).innerHTML = (total/60)               .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'Hours'          ).innerHTML = (total/60/60)            .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'Days'           ).innerHTML = (total/60/60/24)         .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'Weeks'          ).innerHTML = (total/60/60/24/7)       .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'FortNights'     ).innerHTML = (total/60/60/24/7/2)     .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'Moons'          ).innerHTML = (total/60/60/24/29.53)   .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'Seconds'       ).innerHTML =  total                   .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'Minutes'       ).innerHTML = (total/60)               .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'Hours'         ).innerHTML = (total/60/60)            .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'Days'          ).innerHTML = (total/60/60/24)         .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'Weeks'         ).innerHTML = (total/60/60/24/7)       .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'FortNights'    ).innerHTML = (total/60/60/24/7/2)     .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'Moons'         ).innerHTML = (total/60/60/24/29.53)   .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
     
-    document.getElementById("fin" + 1 + 'years'          ).innerHTML = formatEonsWithSpaces(total/60/60/24/365.2425                 ,9);
+    document.getElementById("fin" + 1 + 'years'         ).innerHTML = formatEonsWithSpaces(total/60/60/24/365.2425                 ,9);
     // document.getElementById("in" + 1 + 'decades'        ).innerHTML = formatEonsWithSpaces(inDiff/60/60/24/365.2425/10              ,9);
     // document.getElementById("in" + 1 + 'centuries'      ).innerHTML = formatEonsWithSpaces(inDiff/60/60/24/365.2425/100             ,9);
     // document.getElementById("in" + 1 + 'millennia'      ).innerHTML = formatEonsWithSpaces(inDiff/60/60/24/365.2425/1_000           ,9);
     // document.getElementById("in" + 1 + 'megaanna'       ).innerHTML = formatEonsWithSpaces(inDiff/60/60/24/365.2425/1_000_000       ,9);
-    document.getElementById("fin" + 1 + 'Eons'           ).innerHTML = formatEonsWithSpaces(total/60/60/24/365.2425/1_000_000_000   ,18);
+    document.getElementById("fin" + 1 + 'Eons'          ).innerHTML = formatEonsWithSpaces(total/60/60/24/365.2425/1_000_000_000   ,18);
     
-    document.getElementById("fin" + 1 + 'snail-miles'    ).innerHTML = formatEonsWithSpaces(total/60/60*0.03,6);
-    document.getElementById("fin" + 1 + 'light-inches'   ).innerHTML = (total*299_792_458*39.370_078_740_2) .toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
-    document.getElementById("fin" + 1 + 'Hotdogs'        ).innerHTML = (total/60/10*76)         .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'Bluey episodes' ).innerHTML = (total/60/7)             .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-    document.getElementById("fin" + 1 + 'heart beats'   ).innerHTML =  (total/60*60).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2)+" - "+ (total/60*100).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
+    document.getElementById("fin" + 1 + 'snail-miles'   ).innerHTML = formatEonsWithSpaces(total/60/60*0.03,6);
+    document.getElementById("fin" + 1 + 'light-inches'  ).innerHTML = (total*299_792_458*39.370_078_740_2) .toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
+    document.getElementById("fin" + 1 + 'Hotdogs'       ).innerHTML = (total/60/10*76)         .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'Bluey episodes').innerHTML = (total/60/7)             .toFixed(3).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    document.getElementById("fin" + 1 + 'heart beats'   ).innerHTML = (total/60*60).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2)+" - "+ (total/60*100).toFixed(1).replace(/\d(?=(\d{3})+\.)/g, '$&,').slice(0,-2);
 
 
 
 
-    //data science
-    // document.getElementById("ratio"   ).innerHTML = ((diff/inDiff)*100).toFixed(6).replace(/\d(?=(\d{3})+\.)/g, '$&,') + "%";
-    
-    // document.getElementById("13year"  ).width = total/final*100+"vw"
-    // document.getElementById("progress").width = (75600*60-inDiff)/(75600*60)*100+"vw"
+    //progress bars
     document.getElementById("13year"  ).style.width=(total/final)*100+"%";
     document.getElementById("13year"  ).innerHTML= (total/final*100).toFixed(6)+"%";
     document.getElementById("progress").style.width=(75600*60-inDiff)/(75600*60)*100+"%"
     document.getElementById("progress").innerHTML= ((75600*60-inDiff)/(75600*60)*100).toFixed(6)+"%";
     
-    // document.getElementById("total").innerHTML = (total/60/60).toFixed(0)+":"+(total/60%60).toFixed(0)+":"+(total%60).toFixed(0);
 
     // mixed number countdown
-    // inDiff -= 3600 * 1069 ; // testing
-    // inDiff -= 60 * 14 ;
-    // inDiff = 0.000;
-    // inDiff -= 3839750; // to test zero countdown
-    // inDiff %=100; // 
-    // inDiff /=100;
     mixed= 
         Math.floor(inDiff/60/60) +
         ":" +
