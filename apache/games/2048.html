@@ -62,6 +62,16 @@
 <div style="display: flex; margin: 1em 1em 0; justify-content:center;">
     <canvas id="myCanvas" width="400" height="400"></canvas>
 </div>
+<script>
+    const c = document.getElementById("myCanvas");
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#92B901";
+    ctx.fillRect(50, 50, 100, 100);
+
+
+    c.height = Math.min(window.innerWidth,window.innerHeight);
+    c.width = Math.min(window.innerWidth,window.innerHeight);
+</script>
 
 <section id="docio_container" class="docio_container" hidden=true>
   <details id="stdout" class="docio_output">

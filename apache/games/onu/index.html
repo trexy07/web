@@ -2,15 +2,15 @@
 <html>
 <head>
 
-    <!-- <script src="https://cdn.jsdelivr.net/npm/brython@3/brython.min.js"></script> 
-   <script src="https://cdn.jsdelivr.net/npm/brython@3/brython_stdlib.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/brython@3/brython.min.js"></script> 
+   <script src="https://cdn.jsdelivr.net/npm/brython@3/brython_stdlib.js"></script>
 
-  <script src="brython/brython.min.js"></script>
+  <!-- <script src="brython/brython.min.js"></script>
 
-  <script src="brython/brython_modules.js"></script>
+  <script src="brython/brython_modules.js"></script> -->
     
-  <!-- <script src="brython/web_brython_stdlib.js"></script> -->
-<!-- <script src="https://cdn.jsdelivr.net/npm/brython@3/brython_stdlib.js"></script>  -->
+  <!-- <script src="brython/web_brython_stdlib.js"></script>  -->
+  <script src="https://cdn.jsdelivr.net/npm/brython@3/brython_stdlib.js"></script> 
   <style>
 
 /* @import url('https://fonts.googleapis.com/css2?family=  name of font     &display=swap'); */ 
@@ -35,7 +35,7 @@
     src: url('font/Call of Ops Duty.otf') format('opentype'); 
   } */
 /* extra fonts for fun ^,   font 4 stdout & stderr \/ */
- @import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono&display=swap');
     /* @font-face {
       font-family: 'Ubuntu Mono';
       src: url('font/ubuntu mono.woff2') format('woff2');
@@ -44,13 +44,13 @@
       font-family: 'Cabin';
         /* font-style:bold;
         font-weight: bold; */
-      src: url('font/Cabin-Medium.ttf') format('truetype');
+      src: url('/font/Cabin-Medium.ttf') format('truetype');
     }  
       @font-face {
       font-family: 'CabinI';
         /* font-style:bold;
         font-weight: bold; */
-      src: url('font/Cabin-BoldItalic.ttf') format('truetype');
+      src: url('/font/Cabin-BoldItalic.ttf') format('truetype');
     }  
       body{
           font:cabin;
@@ -92,7 +92,7 @@
     c.height = Math.min(window.innerWidth,window.innerHeight);
     c.width = Math.min(window.innerWidth,window.innerHeight);
 </script>
-    --> 
+    
     <!--default 400x400-->
 
 <!-- <div style="display: flex; margin: 1em 1em 0; justify-content:center;">
@@ -173,7 +173,7 @@
 #     print(val,eval(f"pack.{val}"))
 
 try:
-    from newbase import docio
+    from base import docio
     docio.enable()
 except Exception as e:
     from base import print2

@@ -1,5 +1,5 @@
 # from base import rgb, drawRect, drawOval, drawLabel, gradient2
-from base_mini import rgb, drawRect, drawOval, drawLabel, gradient2
+from base import rgb, drawRect, drawOval, drawLabel, gradient2
 
 class Card():
     # example Cards

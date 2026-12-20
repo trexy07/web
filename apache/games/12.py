@@ -168,20 +168,21 @@ drawBoard()
 # message.toFront()
 
 def onKeyPress(ev):
-    drawLabel(ev.key,200,200)
+    # drawLabel(ev.key,200,200)
     key=ev.key
 #     global board,zeros,app
 #     message.visible=False
+    print(key)
     action=False
     if key=='d':
-        onKeyPress('right')
+        key='Right'
     elif key=='a':
-        onKeyPress('left')
+        key='Left'
     elif key=='s':
-        onKeyPress('down')
+        key='Down'
     elif key=='w':
-        onKeyPress('up')
-    elif 'Right' in key:
+        key='Up'
+    if 'Right' in key:
         
         
         
@@ -295,8 +296,8 @@ def onKeyPress(ev):
                         board[app.keySquareNum]=0
                         action=True
                 app.keySquareNum-=1
-    else:
-        drawLabel("broke"+ev.key,150,150)
+    # else:
+    #     drawLabel("broke"+ev.key,150,150)
     if 'Up' or 'Down' or 'Left' or 'Right' in key:
         zeros.clear()
         app.keySquareNum=0
