@@ -86,8 +86,9 @@
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1em;">
         <h1 style="margin: 0;">Carter's Mailbox Files</h1>
         <div>
-            <button id="backBtn" class="upload-btn" style="margin-right:0.5em;">Back</button>
-            <button id="uploadBtn" class="upload-btn">Upload File</button>
+            <button id="backBtn" class="upload-btn" style="margin-right:0.5em;">📁Back</button>
+            <button id="uploadBtn" class="upload-btn">📤Upload File</button>
+            <button id="mkdirBtn" class="upload-btn" style="margin-left:0.5em;">📂Create Folder</button>
         </div>
     </div>
     <ul id="file-list">
@@ -122,7 +123,8 @@
         function list(subdir = '', pushHistory = false) {
             setFolderInUrl(subdir, pushHistory);
             updateBackBtn();
-            const apiPath = subdir ? `/api/mailbox/${encodeURIComponent(subdir)}` : '/api/mailbox';
+            // Build API path for subdir, use slashes not encodeURIComponent
+            const apiPath = subdir ? `/api/mailbox/${subdir}` : '/api/mailbox';
             fetch(apiPath)
                 .then(response => response.json())
                 .then(files => {
@@ -130,7 +132,22 @@
                     fileList.innerHTML = '';
                     files.forEach(file => {
                         const li = document.createElement('li');
-                        li.textContent = file.filename;
+
+                        // Determine icon
+                        let icon = '📄';
+                        if (file.isFolder) {
+                            icon = '📁';
+                        } else if (/\.(jpg|jpeg|png|gif|bmp|webp|svg)$/i.test(file.filename)) {
+                            icon = '🖼️';
+                        } else if (/\.(pdf|doc|docx|odt|rtf|txt)$/i.test(file.filename)) {
+                            icon = '📃';
+                        } else if (/\.(mp4|avi|mov|mkv|webm|wmv|flv)$/i.test(file.filename)) {
+                            icon = '🎬';
+                        } else if (/\.(obj|stl|fbx|glb|gltf|3ds|dae)$/i.test(file.filename)) {
+                            icon = '🧊';
+                        } else if (/\.(zip|rar|7z|tar|gz|bz2|xz)$/i.test(file.filename)) {
+                            icon = '📦';
+                        }
 
                         // Create a container for the buttons
                         const btnGroup = document.createElement('span');
@@ -140,16 +157,25 @@
                         if (file.isFolder) {
                             // Folder: Open button
                             const openBtn = document.createElement('button');
-                            openBtn.textContent = 'Open';
+                            openBtn.textContent = '📂Open';
                             openBtn.className = 'download-btn';
                             openBtn.onclick = function() {
                                 list((subdir ? subdir + '/' : '') + file.filename, true);
                             };
                             btnGroup.appendChild(openBtn);
                         } else {
+                            // File: Look button
+                            const lookBtn = document.createElement('a');
+                            lookBtn.textContent = '🔍Look';
+                            lookBtn.className = 'download-btn';
+                            lookBtn.href = file.path;
+                            lookBtn.target = '_blank';
+                            lookBtn.rel = 'noopener noreferrer';
+                            btnGroup.appendChild(lookBtn);
+
                             // File: Download button
                             const downloadBtn = document.createElement('a');
-                            downloadBtn.textContent = 'Download';
+                            downloadBtn.textContent = '💾Download';
                             downloadBtn.className = 'download-btn';
                             downloadBtn.href = file.path;
                             downloadBtn.download = '';
@@ -177,7 +203,7 @@
 
                     btnGroup.appendChild(deleteBtn);
                     li.textContent = '';
-                    li.appendChild(document.createTextNode(file.filename));
+                    li.appendChild(document.createTextNode(icon + ' ' + file.filename));
                     li.appendChild(btnGroup);
                     fileList.appendChild(li);
                 });
@@ -223,6 +249,18 @@
         const current = getFolderFromUrl();
         const parent = getParentFolder(current);
         list(parent, true);
+    };
+    document.getElementById('mkdirBtn').onclick = function() {
+        const folderName = prompt('Enter new folder name:');
+        if (!folderName) return;
+        const parent = getFolderFromUrl();
+        let url = '/api/mkdir?name=' + encodeURIComponent(folderName);
+        if (parent) {
+            url += '&parent=' + encodeURIComponent(parent);
+        }
+        fetch(url, { method: 'POST' })
+            .then(() => list(parent))
+            .catch(() => alert('Failed to create folder'));
     };
     </script>
 </body>
