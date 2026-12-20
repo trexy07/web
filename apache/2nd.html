@@ -19,6 +19,7 @@
     <h1>This is a test to make a second page of dad jokes</h1>
     <div id="jokes"></div>
     <script>
+      console.log(fetch); // testing for other extension
       async function fetchJokes() {
         // Fetch random joke
         const randomJokeResponse = await fetch('https://official-joke-api.appspot.com/random_joke');
