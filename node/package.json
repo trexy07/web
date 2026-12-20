@@ -1,7 +1,9 @@
 {
   "dependencies": {
+    "@mongodb-js/zstd": "^2.0.1",
     "axios": "^1.7.7",
     "express": "^4.19.2",
+    "http-proxy": "^1.18.1",
     "ip-geolocation-api-javascript-sdk": "^1.0.9",
     "multer": "^2.0.0",
     "mysql": "^2.18.1",
